@@ -1,0 +1,307 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Boot connectivity check document
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Global hardened helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'willsontesha01@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Validation Blueprints
+    function isValidCustomerRequest(data) {
+      return data.keys().hasAll([
+          'referenceCode', 'requestType', 'fullName', 'phone', 'email',
+          'organization', 'category', 'extraDetail', 'description',
+          'preferredContact', 'status', 'language', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'referenceCode', 'requestType', 'fullName', 'phone', 'email',
+          'organization', 'category', 'extraDetail', 'description',
+          'preferredContact', 'status', 'adminNotes', 'language', 'createdAt', 'updatedAt'
+        ])
+        && data.referenceCode is string
+        && data.referenceCode.size() >= 7
+        && data.referenceCode.size() <= 20
+        && data.referenceCode.matches('^REQ-[A-Z0-9]{4,12}$')
+        && data.requestType in ['service', 'training', 'idea']
+        && data.fullName is string
+        && data.fullName.size() >= 2
+        && data.fullName.size() <= 120
+        && data.phone is string
+        && data.phone.size() >= 7
+        && data.phone.size() <= 25
+        && data.phone.matches('^[+0-9\\s\\-().]{7,25}$')
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.organization is string
+        && data.organization.size() <= 160
+        && data.category is string
+        && data.category.size() >= 2
+        && data.category.size() <= 140
+        && data.extraDetail is string
+        && data.extraDetail.size() >= 2
+        && data.extraDetail.size() <= 140
+        && data.description is string
+        && data.description.size() >= 20
+        && data.description.size() <= 4000
+        && data.preferredContact in ['email', 'phone', 'whatsapp']
+        && data.status in ['new', 'in_review', 'contacted']
+        && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 2000))
+        && data.language in ['en', 'sw']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidServiceSetting(data, serviceId) {
+      return data.keys().hasAll(['serviceId', 'visible', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['serviceId', 'visible', 'updatedBy', 'updatedAt'])
+        && data.serviceId is string
+        && data.serviceId == serviceId
+        && data.serviceId.size() >= 2
+        && data.serviceId.size() <= 64
+        && data.visible is bool
+        && data.updatedBy is string
+        && data.updatedBy == request.auth.uid
+        && data.updatedBy.size() <= 128
+        && data.updatedAt == request.time;
+    }
+
+    function isValidProductSetting(data, productId) {
+      return data.keys().hasAll(['productId', 'externalUrl', 'screenshotUrl', 'published', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['productId', 'externalUrl', 'screenshotUrl', 'published', 'updatedBy', 'updatedAt'])
+        && data.productId is string
+        && data.productId == productId
+        && data.productId.size() >= 2
+        && data.productId.size() <= 64
+        && data.externalUrl is string
+        && data.externalUrl.size() <= 500
+        && data.screenshotUrl is string
+        && data.screenshotUrl.size() <= 500
+        && data.published is bool
+        && data.updatedBy is string
+        && data.updatedBy == request.auth.uid
+        && data.updatedBy.size() <= 128
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSiteContentSlot(data, slotId) {
+      return data.keys().hasAll(['slotId', 'valueEn', 'valueSw', 'published', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['slotId', 'valueEn', 'valueSw', 'published', 'updatedBy', 'updatedAt'])
+        && data.slotId is string
+        && data.slotId == slotId
+        && data.slotId.size() >= 2
+        && data.slotId.size() <= 64
+        && data.valueEn is string
+        && data.valueEn.size() >= 1
+        && data.valueEn.size() <= 2000
+        && data.valueSw is string
+        && data.valueSw.size() >= 1
+        && data.valueSw.size() <= 2000
+        && data.published is bool
+        && data.updatedBy is string
+        && data.updatedBy == request.auth.uid
+        && data.updatedBy.size() <= 128
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAdminUser(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt'])
+        && data.uid is string
+        && data.uid == adminUid
+        && data.uid.size() <= 128
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'fullName', 'email', 'phone', 'organization',
+          'role', 'status', 'emailVerified', 'authProvider', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'fullName', 'email', 'phone', 'organization',
+          'role', 'status', 'emailVerified', 'authProvider', 'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.fullName is string
+        && data.fullName.size() >= 2
+        && data.fullName.size() <= 120
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.phone is string
+        && data.phone.size() <= 25
+        && data.organization is string
+        && data.organization.size() <= 160
+        && data.role in ['client', 'admin']
+        && data.status in ['active', 'suspended']
+        && data.emailVerified is bool
+        && data.authProvider in ['password', 'google']
+        && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 1000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Customer Requests (PII-protected)
+    match /customerRequests/{requestId} {
+      allow get: if isValidId(requestId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(requestId)
+        && isValidCustomerRequest(incoming())
+        && incoming().status == 'new'
+        && !('adminNotes' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(requestId)
+        && isAdmin()
+        && isValidCustomerRequest(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().referenceCode == existing().referenceCode
+        && incoming().requestType == existing().requestType
+        && incoming().fullName == existing().fullName
+        && incoming().phone == existing().phone
+        && incoming().email == existing().email
+        && incoming().organization == existing().organization
+        && incoming().category == existing().category
+        && incoming().extraDetail == existing().extraDetail
+        && incoming().description == existing().description
+        && incoming().preferredContact == existing().preferredContact
+        && incoming().language == existing().language
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']);
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+
+    // Service Visibility Settings (contains zero PII; public reads both visible and hidden overrides)
+    match /serviceSettings/{serviceId} {
+      allow get: if isValidId(serviceId) && (isAdmin() || existing().visible is bool);
+      allow list: if isAdmin() || existing().visible is bool;
+      allow create: if isValidId(serviceId) && isAdmin() && isValidServiceSetting(incoming(), serviceId);
+      allow update: if isValidId(serviceId) && isAdmin() && isValidServiceSetting(incoming(), serviceId);
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    // Product Configuration Settings
+    match /productSettings/{productId} {
+      allow get: if isValidId(productId) && (isAdmin() || existing().published == true);
+      allow list: if isAdmin() || existing().published == true;
+      allow create: if isValidId(productId) && isAdmin() && isValidProductSetting(incoming(), productId);
+      allow update: if isValidId(productId) && isAdmin() && isValidProductSetting(incoming(), productId);
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    // Editable Site Content Slots
+    match /siteContent/{slotId} {
+      allow get: if isValidId(slotId) && (isAdmin() || existing().published == true);
+      allow list: if isAdmin() || existing().published == true;
+      allow create: if isValidId(slotId) && isAdmin() && isValidSiteContentSlot(incoming(), slotId);
+      allow update: if isValidId(slotId) && isAdmin() && isValidSiteContentSlot(incoming(), slotId);
+      allow delete: if isValidId(slotId) && isAdmin();
+    }
+
+    // Admin Registry
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isVerifiedUser() && request.auth.uid == adminUid));
+      allow list: if isAdmin();
+      allow create: if isValidId(adminUid)
+        && isAdmin()
+        && isValidAdminUser(incoming(), adminUid)
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(adminUid)
+        && isAdmin()
+        && isValidAdminUser(incoming(), adminUid)
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(adminUid) && isAdmin();
+    }
+
+    // Registered User Accounts (PII-protected; passwords stay exclusively in Firebase Auth)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isAdmin() || (isSignedIn() && request.auth.uid == userId));
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isSignedIn()
+        && request.auth.uid == userId
+        && isValidUserAccount(incoming(), userId)
+        && incoming().email == request.auth.token.email
+        && incoming().role == 'client'
+        && incoming().status == 'active'
+        && !('adminNotes' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isValidUserAccount(incoming(), userId) && (
+        (
+          isSignedIn()
+          && request.auth.uid == userId
+          && incoming().uid == existing().uid
+          && incoming().email == existing().email
+          && incoming().role == existing().role
+          && incoming().status == existing().status
+          && incoming().authProvider == existing().authProvider
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'organization', 'emailVerified', 'updatedAt'])
+        ) || (
+          isAdmin()
+          && incoming().uid == existing().uid
+          && incoming().email == existing().email
+          && incoming().fullName == existing().fullName
+          && incoming().phone == existing().phone
+          && incoming().organization == existing().organization
+          && incoming().role == existing().role
+          && incoming().emailVerified == existing().emailVerified
+          && incoming().authProvider == existing().authProvider
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+  }
+}

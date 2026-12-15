@@ -1,0 +1,321 @@
+{
+  "entities": {
+    "CustomerRequest": {
+      "title": "CustomerRequest",
+      "description": "Structured service, training, or idea development request submitted from the ANZO TECHNOLOGIES website.",
+      "type": "object",
+      "properties": {
+        "referenceCode": {
+          "type": "string",
+          "description": "Human-readable reference identifier",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^REQ-[A-Z0-9]{4,12}$"
+        },
+        "requestType": {
+          "type": "string",
+          "enum": ["service", "training", "idea"],
+          "description": "Category of customer inquiry"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 25,
+          "pattern": "^[+0-9\\s\\-().]{7,25}$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "organization": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "extraDetail": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 4000
+        },
+        "preferredContact": {
+          "type": "string",
+          "enum": ["email", "phone", "whatsapp"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "in_review", "contacted"]
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "sw"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "referenceCode",
+        "requestType",
+        "fullName",
+        "phone",
+        "email",
+        "organization",
+        "category",
+        "extraDetail",
+        "description",
+        "preferredContact",
+        "status",
+        "language",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ServiceSetting": {
+      "title": "ServiceSetting",
+      "description": "Visibility state for an official ANZO service category.",
+      "type": "object",
+      "properties": {
+        "serviceId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["serviceId", "visible", "updatedBy", "updatedAt"]
+    },
+    "ProductSetting": {
+      "title": "ProductSetting",
+      "description": "Live product configuration (external URL and screenshot URL) for ANZO digital products.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "externalUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "screenshotUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["productId", "externalUrl", "screenshotUrl", "published", "updatedBy", "updatedAt"]
+    },
+    "SiteContentSlot": {
+      "title": "SiteContentSlot",
+      "description": "Bilingual editable corporate copy and About page placeholder overrides.",
+      "type": "object",
+      "properties": {
+        "slotId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "valueEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "valueSw": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["slotId", "valueEn", "valueSw", "published", "updatedBy", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized ANZO TECHNOLOGIES administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Registered ANZO TECHNOLOGIES client/member account synced with Firebase Authentication (no passwords stored in Firestore).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 25
+        },
+        "organization": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["client", "admin"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "suspended"]
+        },
+        "emailVerified": {
+          "type": "boolean"
+        },
+        "authProvider": {
+          "type": "string",
+          "enum": ["password", "google"]
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "email",
+        "phone",
+        "organization",
+        "role",
+        "status",
+        "emailVerified",
+        "authProvider",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/customerRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/CustomerRequest" },
+      "description": "Customer service, training, and idea development requests. Public create with strict schema validation; admin-only read/list/update/delete."
+    },
+    "/serviceSettings/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceSetting" },
+      "description": "Service visibility toggles managed by admins; visible services readable publicly."
+    },
+    "/productSettings/{productId}": {
+      "schema": { "$ref": "#/entities/ProductSetting" },
+      "description": "External product links and screenshot URLs for ANZO DATA COLLECT and ANZO MONEY."
+    },
+    "/siteContent/{slotId}": {
+      "schema": { "$ref": "#/entities/SiteContentSlot" },
+      "description": "Editable bilingual corporate copy and About page placeholders."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Explicit administrator registry."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Registered user accounts. Self-owned read/create/profile-edit; admin-only list, suspension, and notes."
+    }
+  }
+}
