@@ -3,6 +3,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   auth,
+  completeGoogleRedirectIfAny,
   db,
   registerWithEmail,
   sendResetPasswordEmail,
@@ -18,7 +19,14 @@ import {
   updateOwnUserProfile,
 } from '@/src/services/firestoreService';
 
-const BOOTSTRAP_ADMIN_EMAIL = 'willsontesha01@gmail.com';
+const BOOTSTRAP_ADMIN_EMAILS = new Set([
+  'willsontesha01@gmail.com',
+  'hello.anzotech01@gmail.com',
+]);
+
+function isBootstrapEmail(email?: string | null): boolean {
+  return Boolean(email && BOOTSTRAP_ADMIN_EMAILS.has(email.trim().toLowerCase()));
+}
 
 interface AuthContextValue {
   authReady: boolean;
@@ -79,6 +87,14 @@ function getFriendlyAuthMessage(error: unknown): string {
       return 'Email/Password sign-in is not yet enabled in Firebase Authentication Console.';
     case 'auth/popup-closed-by-user':
       return 'Google sign-in popup was closed before finishing.';
+    case 'auth/popup-blocked':
+      return 'Sign-in popup was blocked by Chrome. Allow popups or tap Ingia na Google again.';
+    case 'auth/unauthorized-domain':
+      return 'This domain (anzotechnology.netlify.app) must be added in Firebase Console -> Authentication -> Settings -> Authorized domains.';
+    case 'auth/network-request-failed':
+      return 'Network request to Firebase failed. Check mobile data/Wi-Fi (avoid active voice calls on 3G/H+ or VPN/ad-blockers) and try again.';
+    case 'auth/account-exists-with-different-credential':
+      return 'An account already exists with this email using a different sign-in method.';
     default:
       return error instanceof Error ? error.message : 'Authentication error occurred.';
   }
@@ -123,7 +139,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    if (nextUser.email === BOOTSTRAP_ADMIN_EMAIL) {
+    if (isBootstrapEmail(nextUser.email)) {
       setIsAdmin(true);
       setAuthReady(true);
       return;
@@ -140,6 +156,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
+    void completeGoogleRedirectIfAny().catch((error) => {
+      setAuthError(getFriendlyAuthMessage(error));
+    });
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
       void evaluateUserSession(nextUser);
     });
@@ -293,7 +312,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const isBootstrapAdminEmail = user?.email === BOOTSTRAP_ADMIN_EMAIL;
+  const isBootstrapAdminEmail = isBootstrapEmail(user?.email);
 
   return (
     <AuthContext.Provider
