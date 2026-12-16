@@ -423,7 +423,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#061838] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#061838] flex flex-col lg:flex-row overflow-x-clip">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200">
         <div className="h-16 px-5 flex items-center gap-2.5 border-b border-slate-200">

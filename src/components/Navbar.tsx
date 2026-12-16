@@ -1,16 +1,17 @@
-import { Menu, User, X } from 'lucide-react';
+import { Mail, Menu, MessageCircle, Phone, User, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { useAuth } from '@/src/hooks/useAuth';
 import { useLanguage } from '@/src/hooks/useLanguage';
 import { useNavigation } from '@/src/hooks/useNavigation';
 import { PublicPageId } from '@/src/translations';
+import { getMailtoLink, getOfficeWhatsAppLink, getTelLink } from '@/src/utils/contactLinks';
 import { BrandLogo } from './BrandLogo';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { CORPORATE_EASE } from './MotionPrimitives';
 
 export function Navbar() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { user, userProfile } = useAuth();
   const { currentPage, navigateToPublicPage, navigateToRequest } = useNavigation();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -37,11 +38,11 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 lg:gap-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-4 lg:gap-6">
         <button
           type="button"
           onClick={() => handleNavClick('home')}
-          className="text-left cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0066FF]"
+          className="text-left cursor-pointer rounded-md shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0066FF]"
         >
           <BrandLogo variant="compact" />
         </button>
@@ -82,7 +83,7 @@ export function Navbar() {
             type="button"
             onClick={() => handleNavClick('account')}
             aria-current={currentPage === 'account' ? 'page' : undefined}
-            className={`hidden md:inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`hidden md:inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs sm:text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               currentPage === 'account'
                 ? 'border-[#0066FF] bg-[#EEF5FF] text-[#0066FF]'
                 : 'border-slate-200 bg-white text-[#061838] hover:border-slate-300 hover:bg-slate-50'
@@ -99,7 +100,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={handleRequestClick}
-            className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#0066FF] hover:bg-[#0052CC] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0066FF]"
+            className="hidden sm:inline-flex items-center justify-center px-4 py-2 min-h-[40px] text-xs sm:text-sm font-semibold text-white bg-[#0066FF] hover:bg-[#0052CC] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0066FF]"
           >
             {t.nav.requestService}
           </button>
@@ -123,32 +124,35 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: CORPORATE_EASE }}
-            className="lg:hidden border-t border-slate-200 bg-white"
+            className="lg:hidden border-t border-slate-200 bg-white max-h-[calc(100vh-4rem)] overflow-y-auto"
           >
-            <nav aria-label="Mobile navigation" className="px-4 py-4 space-y-1">
-              {navItems.map((item) => {
-                const isActive = currentPage === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleNavClick(item.id)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`w-full flex items-center justify-between px-3 py-3 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
-                      isActive
-                        ? 'bg-[#EEF5FF] text-[#0066FF]'
-                        : 'text-slate-700 hover:bg-slate-50 hover:text-[#061838]'
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
-              <div className="pt-3 mt-2 border-t border-slate-200 space-y-2">
+            <nav aria-label="Mobile navigation" className="px-4 sm:px-6 py-4 space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                {navItems.map((item) => {
+                  const isActive = currentPage === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleNavClick(item.id)}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-[#EEF5FF] text-[#0066FF]'
+                          : 'text-slate-700 hover:bg-slate-50 hover:text-[#061838]'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="pt-3 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => handleNavClick('account')}
-                  className="w-full py-2.5 px-4 inline-flex items-center justify-center gap-2 text-sm font-semibold text-[#061838] bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+                  className="w-full min-h-[44px] py-2.5 px-4 inline-flex items-center justify-center gap-2 text-sm font-semibold text-[#061838] bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
                 >
                   <User className="w-4 h-4" aria-hidden="true" />
                   <span>{t.nav.account}</span>
@@ -156,10 +160,36 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={handleRequestClick}
-                  className="w-full py-3 px-4 text-sm font-semibold text-white bg-[#0066FF] hover:bg-[#0052CC] rounded-lg transition-colors cursor-pointer"
+                  className="w-full min-h-[44px] py-2.5 px-4 text-sm font-semibold text-white bg-[#0066FF] hover:bg-[#0052CC] rounded-lg transition-colors cursor-pointer"
                 >
                   {t.nav.requestService}
                 </button>
+              </div>
+
+              <div className="pt-3 border-t border-slate-200 grid grid-cols-3 gap-2">
+                <a
+                  href={getOfficeWhatsAppLink(language)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[44px] px-2 py-2 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>WhatsApp</span>
+                </a>
+                <a
+                  href={getTelLink()}
+                  className="min-h-[44px] px-2 py-2 rounded-lg border border-slate-200 bg-slate-50 text-[#061838] hover:bg-slate-100 inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors"
+                >
+                  <Phone className="w-4 h-4 shrink-0 text-[#0066FF]" aria-hidden="true" />
+                  <span>{language === 'sw' ? 'Piga Simu' : 'Call'}</span>
+                </a>
+                <a
+                  href={getMailtoLink('ANZO TECHNOLOGIES Inquiry')}
+                  className="min-h-[44px] px-2 py-2 rounded-lg border border-slate-200 bg-slate-50 text-[#061838] hover:bg-slate-100 inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors"
+                >
+                  <Mail className="w-4 h-4 shrink-0 text-[#0066FF]" aria-hidden="true" />
+                  <span>{language === 'sw' ? 'Barua Pepe' : 'Email'}</span>
+                </a>
               </div>
             </nav>
           </motion.div>

@@ -1,4 +1,4 @@
-import { Check, Eye, EyeOff, Loader2, LogOut, Search, ShieldCheck } from 'lucide-react';
+import { Check, Eye, EyeOff, Loader2, LogOut, Mail, MessageCircle, Phone, Search, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { BRAND_INFO } from '@/src/assets/brand';
 import { useAuth } from '@/src/hooks/useAuth';
@@ -22,6 +22,7 @@ import {
   updateUserAccountAdmin,
 } from '@/src/services/firestoreService';
 import { RequestType } from '@/src/translations';
+import { getDirectMailtoLink, getDirectTelLink, getDirectWhatsAppLink } from '@/src/utils/contactLinks';
 import { formatIndex } from '@/src/utils/formatters';
 
 function formatTimestamp(ts?: CustomerRequestRecord['createdAt']): string {
@@ -453,39 +454,58 @@ export function AdminDashboardPage() {
               {t.admin.requests.emptyState}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-                    <th className="py-3 px-4">{t.admin.requests.columns.reference}</th>
-                    <th className="py-3 px-4">{t.admin.requests.columns.client}</th>
-                    <th className="py-3 px-4">{t.admin.requests.columns.type}</th>
-                    <th className="py-3 px-4">{t.admin.requests.columns.category}</th>
-                    <th className="py-3 px-4">{t.admin.requests.columns.status}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 text-sm">
-                  {requests.slice(0, 5).map((req) => (
-                    <tr key={req.id} className="hover:bg-slate-50/70">
-                      <td className="py-3 px-4 font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap">
+            <>
+              <div className="md:hidden divide-y divide-slate-200">
+                {requests.slice(0, 5).map((req) => (
+                  <div key={req.id} className="p-4 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs text-slate-500 tabular-nums">
                         {req.referenceCode}
-                      </td>
-                      <td className="py-3 px-4">
-                        <p className="font-medium text-[#061838]">{req.fullName}</p>
-                        <p className="text-xs text-slate-500">{req.organization || '—'}</p>
-                      </td>
-                      <td className="py-3 px-4 text-xs font-medium text-slate-700 whitespace-nowrap">
-                        {t.requestPage.types[req.requestType].label}
-                      </td>
-                      <td className="py-3 px-4 text-xs text-slate-600">
-                        {req.category}
-                      </td>
-                      <td className="py-3 px-4">{renderStatusBadge(req.status)}</td>
+                      </span>
+                      {renderStatusBadge(req.status)}
+                    </div>
+                    <p className="font-semibold text-sm text-[#061838]">{req.fullName}</p>
+                    <p className="text-xs text-slate-600">
+                      {t.requestPage.types[req.requestType].label} · {req.category}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                      <th className="py-3 px-4">{t.admin.requests.columns.reference}</th>
+                      <th className="py-3 px-4">{t.admin.requests.columns.client}</th>
+                      <th className="py-3 px-4">{t.admin.requests.columns.type}</th>
+                      <th className="py-3 px-4">{t.admin.requests.columns.category}</th>
+                      <th className="py-3 px-4">{t.admin.requests.columns.status}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 text-sm">
+                    {requests.slice(0, 5).map((req) => (
+                      <tr key={req.id} className="hover:bg-slate-50/70">
+                        <td className="py-3 px-4 font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap">
+                          {req.referenceCode}
+                        </td>
+                        <td className="py-3 px-4">
+                          <p className="font-medium text-[#061838]">{req.fullName}</p>
+                          <p className="text-xs text-slate-500">{req.organization || '—'}</p>
+                        </td>
+                        <td className="py-3 px-4 text-xs font-medium text-slate-700 whitespace-nowrap">
+                          {t.requestPage.types[req.requestType].label}
+                        </td>
+                        <td className="py-3 px-4 text-xs text-slate-600">
+                          {req.category}
+                        </td>
+                        <td className="py-3 px-4">{renderStatusBadge(req.status)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       </div>
@@ -560,55 +580,85 @@ export function AdminDashboardPage() {
                 {t.admin.requests.emptyState}
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-                      <th className="py-3 px-4">{t.admin.requests.columns.reference}</th>
-                      <th className="py-3 px-4">{t.admin.requests.columns.client}</th>
-                      <th className="py-3 px-4">{t.admin.requests.columns.type}</th>
-                      <th className="py-3 px-4">{t.admin.requests.columns.preferred}</th>
-                      <th className="py-3 px-4">{t.admin.requests.columns.status}</th>
-                      <th className="py-3 px-4 text-right">{t.admin.requests.columns.action}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200 text-sm">
-                    {filteredRequests.map((req) => {
-                      const isSelected = selectedRequest?.id === req.id;
-                      return (
-                        <tr
-                          key={req.id}
-                          className={isSelected ? 'bg-[#EEF5FF]/50' : 'hover:bg-slate-50/70'}
-                        >
-                          <td className="py-3 px-4 font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap">
+              <>
+                <div className="md:hidden divide-y divide-slate-200">
+                  {filteredRequests.map((req) => {
+                    const isSelected = selectedRequest?.id === req.id;
+                    return (
+                      <button
+                        key={req.id}
+                        type="button"
+                        onClick={() => setSelectedRequestId(req.id)}
+                        className={`w-full text-left p-4 space-y-2 transition-colors cursor-pointer ${
+                          isSelected ? 'bg-[#EEF5FF]/60' : 'hover:bg-slate-50'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-xs text-slate-500 tabular-nums">
                             {req.referenceCode}
-                          </td>
-                          <td className="py-3 px-4">
-                            <p className="font-medium text-[#061838]">{req.fullName}</p>
-                            <p className="text-xs text-slate-500">{req.organization || '—'}</p>
-                          </td>
-                          <td className="py-3 px-4 text-xs text-slate-700 whitespace-nowrap">
-                            {t.requestPage.types[req.requestType].label}
-                          </td>
-                          <td className="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">
-                            {t.requestPage.fields.contactMethods[req.preferredContact]}
-                          </td>
-                          <td className="py-3 px-4">{renderStatusBadge(req.status)}</td>
-                          <td className="py-3 px-4 text-right">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedRequestId(req.id)}
-                              className="text-xs font-semibold text-[#0066FF] hover:text-[#0052CC] cursor-pointer"
-                            >
-                              {t.admin.requests.viewDetail}
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                          </span>
+                          {renderStatusBadge(req.status)}
+                        </div>
+                        <p className="font-semibold text-sm text-[#061838]">{req.fullName}</p>
+                        <p className="text-xs text-slate-600">
+                          {t.requestPage.types[req.requestType].label} ·{' '}
+                          {t.requestPage.fields.contactMethods[req.preferredContact]}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                        <th className="py-3 px-4">{t.admin.requests.columns.reference}</th>
+                        <th className="py-3 px-4">{t.admin.requests.columns.client}</th>
+                        <th className="py-3 px-4">{t.admin.requests.columns.type}</th>
+                        <th className="py-3 px-4">{t.admin.requests.columns.preferred}</th>
+                        <th className="py-3 px-4">{t.admin.requests.columns.status}</th>
+                        <th className="py-3 px-4 text-right">{t.admin.requests.columns.action}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 text-sm">
+                      {filteredRequests.map((req) => {
+                        const isSelected = selectedRequest?.id === req.id;
+                        return (
+                          <tr
+                            key={req.id}
+                            className={isSelected ? 'bg-[#EEF5FF]/50' : 'hover:bg-slate-50/70'}
+                          >
+                            <td className="py-3 px-4 font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap">
+                              {req.referenceCode}
+                            </td>
+                            <td className="py-3 px-4">
+                              <p className="font-medium text-[#061838]">{req.fullName}</p>
+                              <p className="text-xs text-slate-500">{req.organization || '—'}</p>
+                            </td>
+                            <td className="py-3 px-4 text-xs text-slate-700 whitespace-nowrap">
+                              {t.requestPage.types[req.requestType].label}
+                            </td>
+                            <td className="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">
+                              {t.requestPage.fields.contactMethods[req.preferredContact]}
+                            </td>
+                            <td className="py-3 px-4">{renderStatusBadge(req.status)}</td>
+                            <td className="py-3 px-4 text-right">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedRequestId(req.id)}
+                                className="text-xs font-semibold text-[#0066FF] hover:text-[#0052CC] cursor-pointer"
+                              >
+                                {t.admin.requests.viewDetail}
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
 
@@ -631,9 +681,44 @@ export function AdminDashboardPage() {
                   {selectedRequest.organization && (
                     <p className="text-xs text-slate-600">{selectedRequest.organization}</p>
                   )}
-                  <p className="mt-1 text-xs text-slate-500">
-                    {selectedRequest.phone} · {selectedRequest.email}
-                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {getDirectWhatsAppLink(
+                      selectedRequest.phone,
+                      `Habari ${selectedRequest.fullName}, kuhusu ombi lako ${selectedRequest.referenceCode} (${selectedRequest.category}) katika ANZO TECHNOLOGIES:`
+                    ) && (
+                      <a
+                        href={
+                          getDirectWhatsAppLink(
+                            selectedRequest.phone,
+                            `Habari ${selectedRequest.fullName}, kuhusu ombi lako ${selectedRequest.referenceCode} (${selectedRequest.category}) katika ANZO TECHNOLOGIES:`
+                          ) ?? '#'
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-h-[36px] px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 inline-flex items-center gap-1.5 text-xs font-semibold transition-colors"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>WhatsApp</span>
+                      </a>
+                    )}
+                    <a
+                      href={getDirectTelLink(selectedRequest.phone)}
+                      className="min-h-[36px] px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-[#061838] hover:border-[#0066FF] inline-flex items-center gap-1.5 text-xs font-semibold transition-colors tabular-nums"
+                    >
+                      <Phone className="w-3.5 h-3.5 shrink-0 text-[#0066FF]" aria-hidden="true" />
+                      <span>{selectedRequest.phone}</span>
+                    </a>
+                    <a
+                      href={getDirectMailtoLink(
+                        selectedRequest.email,
+                        `Re: ${selectedRequest.referenceCode} — ANZO TECHNOLOGIES`
+                      )}
+                      className="min-h-[36px] px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-[#061838] hover:border-[#0066FF] inline-flex items-center gap-1.5 text-xs font-medium transition-colors break-all"
+                    >
+                      <Mail className="w-3.5 h-3.5 shrink-0 text-[#0066FF]" aria-hidden="true" />
+                      <span>{selectedRequest.email}</span>
+                    </a>
+                  </div>
                 </div>
 
                 <div className="pt-3 border-t border-slate-100">
@@ -767,63 +852,95 @@ export function AdminDashboardPage() {
                 {t.admin.accounts.emptyState}
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-                      <th className="py-3 px-4">{t.admin.accounts.columns.user}</th>
-                      <th className="py-3 px-4">{t.admin.accounts.columns.email}</th>
-                      <th className="py-3 px-4">{t.admin.accounts.columns.provider}</th>
-                      <th className="py-3 px-4">{t.admin.accounts.columns.verification}</th>
-                      <th className="py-3 px-4">{t.admin.accounts.columns.status}</th>
-                      <th className="py-3 px-4 text-right">{t.admin.accounts.columns.action}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200 text-sm">
-                    {filteredAccounts.map((acc) => {
-                      const isSelected = selectedAccount?.uid === acc.uid;
-                      return (
-                        <tr
-                          key={acc.uid}
-                          className={isSelected ? 'bg-[#EEF5FF]/50' : 'hover:bg-slate-50/70'}
-                        >
-                          <td className="py-3 px-4">
-                            <p className="font-medium text-[#061838]">{acc.fullName}</p>
-                            <p className="text-xs text-slate-500">{acc.organization || '—'}</p>
-                          </td>
-                          <td className="py-3 px-4 text-xs text-slate-700">{acc.email}</td>
-                          <td className="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">
-                            {t.admin.accounts.providerLabels[acc.authProvider]}
-                          </td>
-                          <td className="py-3 px-4 text-xs whitespace-nowrap">
-                            <span
-                              className={`inline-block px-2 py-0.5 rounded font-semibold ${
-                                acc.emailVerified
-                                  ? 'bg-emerald-50 text-emerald-800'
-                                  : 'bg-amber-50 text-amber-800'
-                              }`}
-                            >
-                              {acc.emailVerified
-                                ? t.admin.accounts.verifiedLabel
-                                : t.admin.accounts.unverifiedLabel}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4">{renderAccountStatusBadge(acc.status)}</td>
-                          <td className="py-3 px-4 text-right">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedAccountUid(acc.uid)}
-                              className="text-xs font-semibold text-[#0066FF] hover:text-[#0052CC] cursor-pointer"
-                            >
-                              {t.admin.requests.viewDetail}
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+              <>
+                <div className="md:hidden divide-y divide-slate-200">
+                  {filteredAccounts.map((acc) => {
+                    const isSelected = selectedAccount?.uid === acc.uid;
+                    return (
+                      <button
+                        key={acc.uid}
+                        type="button"
+                        onClick={() => setSelectedAccountUid(acc.uid)}
+                        className={`w-full text-left p-4 space-y-1.5 transition-colors cursor-pointer ${
+                          isSelected ? 'bg-[#EEF5FF]/60' : 'hover:bg-slate-50'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-semibold text-sm text-[#061838] truncate">
+                            {acc.fullName}
+                          </p>
+                          {renderAccountStatusBadge(acc.status)}
+                        </div>
+                        <p className="text-xs text-slate-600 break-all">{acc.email}</p>
+                        <p className="text-xs text-slate-500">
+                          {t.admin.accounts.providerLabels[acc.authProvider]} ·{' '}
+                          {acc.emailVerified
+                            ? t.admin.accounts.verifiedLabel
+                            : t.admin.accounts.unverifiedLabel}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                        <th className="py-3 px-4">{t.admin.accounts.columns.user}</th>
+                        <th className="py-3 px-4">{t.admin.accounts.columns.email}</th>
+                        <th className="py-3 px-4">{t.admin.accounts.columns.provider}</th>
+                        <th className="py-3 px-4">{t.admin.accounts.columns.verification}</th>
+                        <th className="py-3 px-4">{t.admin.accounts.columns.status}</th>
+                        <th className="py-3 px-4 text-right">{t.admin.accounts.columns.action}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 text-sm">
+                      {filteredAccounts.map((acc) => {
+                        const isSelected = selectedAccount?.uid === acc.uid;
+                        return (
+                          <tr
+                            key={acc.uid}
+                            className={isSelected ? 'bg-[#EEF5FF]/50' : 'hover:bg-slate-50/70'}
+                          >
+                            <td className="py-3 px-4">
+                              <p className="font-medium text-[#061838]">{acc.fullName}</p>
+                              <p className="text-xs text-slate-500">{acc.organization || '—'}</p>
+                            </td>
+                            <td className="py-3 px-4 text-xs text-slate-700">{acc.email}</td>
+                            <td className="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">
+                              {t.admin.accounts.providerLabels[acc.authProvider]}
+                            </td>
+                            <td className="py-3 px-4 text-xs whitespace-nowrap">
+                              <span
+                                className={`inline-block px-2 py-0.5 rounded font-semibold ${
+                                  acc.emailVerified
+                                    ? 'bg-emerald-50 text-emerald-800'
+                                    : 'bg-amber-50 text-amber-800'
+                                }`}
+                              >
+                                {acc.emailVerified
+                                  ? t.admin.accounts.verifiedLabel
+                                  : t.admin.accounts.unverifiedLabel}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4">{renderAccountStatusBadge(acc.status)}</td>
+                            <td className="py-3 px-4 text-right">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedAccountUid(acc.uid)}
+                                className="text-xs font-semibold text-[#0066FF] hover:text-[#0052CC] cursor-pointer"
+                              >
+                                {t.admin.requests.viewDetail}
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
 
@@ -845,11 +962,38 @@ export function AdminDashboardPage() {
                   {selectedAccount.organization && (
                     <p className="text-xs text-slate-600">{selectedAccount.organization}</p>
                   )}
-                  <p className="mt-1 text-xs text-slate-500">
-                    {selectedAccount.email}
-                    {selectedAccount.phone ? ` · ${selectedAccount.phone}` : ''}
-                  </p>
-                  <p className="mt-1 font-mono text-[11px] text-slate-400 break-all">
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    <a
+                      href={getDirectMailtoLink(selectedAccount.email, 'ANZO TECHNOLOGIES Account')}
+                      className="min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[#061838] hover:border-[#0066FF] inline-flex items-center gap-1.5 text-xs font-medium transition-colors break-all"
+                    >
+                      <Mail className="w-3.5 h-3.5 shrink-0 text-[#0066FF]" aria-hidden="true" />
+                      <span>{selectedAccount.email}</span>
+                    </a>
+                    {selectedAccount.phone && (
+                      <>
+                        <a
+                          href={getDirectTelLink(selectedAccount.phone)}
+                          className="min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[#061838] hover:border-[#0066FF] inline-flex items-center gap-1.5 text-xs font-semibold transition-colors tabular-nums"
+                        >
+                          <Phone className="w-3.5 h-3.5 shrink-0 text-[#0066FF]" aria-hidden="true" />
+                          <span>{selectedAccount.phone}</span>
+                        </a>
+                        {getDirectWhatsAppLink(selectedAccount.phone) && (
+                          <a
+                            href={getDirectWhatsAppLink(selectedAccount.phone) ?? '#'}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 inline-flex items-center gap-1.5 text-xs font-semibold transition-colors"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span>WhatsApp</span>
+                          </a>
+                        )}
+                      </>
+                    )}
+                  </div>
+                  <p className="mt-2 font-mono text-[11px] text-slate-400 break-all">
                     UID: {selectedAccount.uid}
                   </p>
                 </div>

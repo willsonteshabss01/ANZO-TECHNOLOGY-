@@ -201,7 +201,7 @@ export async function updateCustomerRequestStatus(
 export async function fetchPublicServiceSettings(): Promise<ServiceSettingRecord[]> {
   const path = 'serviceSettings';
   try {
-    const q = query(collection(db, path), limit(20));
+    const q = query(collection(db, path), where('visible', '==', false), limit(20));
     const snap = await getDocs(q);
     return snap.docs.map((d) => d.data() as ServiceSettingRecord);
   } catch (error) {

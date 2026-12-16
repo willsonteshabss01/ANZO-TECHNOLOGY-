@@ -4,10 +4,10 @@ import { CorporateReveal, StaggerGrid, StaggerItem } from '@/src/components/Moti
 import { SectionHeader } from '@/src/components/SectionHeader';
 import { useLanguage } from '@/src/hooks/useLanguage';
 import { useNavigation } from '@/src/hooks/useNavigation';
-import { getMailtoLink, getTelLink, getWhatsAppLink } from '@/src/utils/contactLinks';
+import { getMailtoLink, getOfficeWhatsAppLink, getTelLink } from '@/src/utils/contactLinks';
 
 export function ContactPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { navigateToRequest } = useNavigation();
 
   return (
@@ -89,7 +89,7 @@ export function ContactPage() {
 
                 <StaggerItem className="flex">
                   <a
-                    href={getWhatsAppLink()}
+                    href={getOfficeWhatsAppLink(language)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full rounded-xl border border-slate-200 bg-white p-6 hover:border-[#0066FF] hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between"

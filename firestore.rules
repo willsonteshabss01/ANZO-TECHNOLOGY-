@@ -219,10 +219,10 @@ service cloud.firestore {
       allow delete: if isValidId(requestId) && isAdmin();
     }
 
-    // Service Visibility Settings (contains zero PII; public reads both visible and hidden overrides)
+    // Service Visibility Settings (contains zero PII; public queries hidden overrides, admins read all)
     match /serviceSettings/{serviceId} {
-      allow get: if isValidId(serviceId) && (isAdmin() || existing().visible is bool);
-      allow list: if isAdmin() || existing().visible is bool;
+      allow get: if isValidId(serviceId) && (isAdmin() || existing().visible == false);
+      allow list: if isAdmin() || existing().visible == false;
       allow create: if isValidId(serviceId) && isAdmin() && isValidServiceSetting(incoming(), serviceId);
       allow update: if isValidId(serviceId) && isAdmin() && isValidServiceSetting(incoming(), serviceId);
       allow delete: if isValidId(serviceId) && isAdmin();

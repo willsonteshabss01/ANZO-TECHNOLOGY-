@@ -1,5 +1,6 @@
-import { AlertCircle, CheckCircle2, Info, Loader2, RotateCcw } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Info, Loader2, Mail, MessageCircle, Phone, RotateCcw } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
+import { BRAND_INFO } from '@/src/assets/brand';
 import { useLanguage } from '@/src/hooks/useLanguage';
 import { useNavigation } from '@/src/hooks/useNavigation';
 import { submitCustomerRequest } from '@/src/services/firestoreService';
@@ -9,6 +10,7 @@ import {
   validateRequestForm,
 } from '@/src/services/requestValidation';
 import { PreferredContactMethod, RequestType } from '@/src/translations';
+import { getMailtoLink, getOfficeWhatsAppLink, getTelLink } from '@/src/utils/contactLinks';
 
 export function RequestPage() {
   const { t, language } = useLanguage();
@@ -141,11 +143,38 @@ export function RequestPage() {
             {t.requestPage.subtitle}
           </p>
 
-          <div className="mt-6 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 max-w-3xl flex items-start gap-3">
-            <Info className="w-5 h-5 text-[#0066FF] shrink-0 mt-0.5" aria-hidden="true" />
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              {t.requestPage.phaseNotice}
-            </p>
+          <div className="mt-6 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 max-w-3xl space-y-3">
+            <div className="flex items-start gap-3">
+              <Info className="w-5 h-5 text-[#0066FF] shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                {t.requestPage.phaseNotice}
+              </p>
+            </div>
+            <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+              <a
+                href={getOfficeWhatsAppLink(language)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 inline-flex items-center gap-1.5 font-semibold transition-colors"
+              >
+                <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>WhatsApp ({BRAND_INFO.phoneDisplay})</span>
+              </a>
+              <a
+                href={getTelLink()}
+                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-[#061838] hover:border-[#0066FF] inline-flex items-center gap-1.5 font-medium transition-colors tabular-nums"
+              >
+                <Phone className="w-4 h-4 shrink-0 text-[#0066FF]" aria-hidden="true" />
+                <span>{BRAND_INFO.phoneDisplay}</span>
+              </a>
+              <a
+                href={getMailtoLink('ANZO TECHNOLOGIES Request')}
+                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-[#061838] hover:border-[#0066FF] inline-flex items-center gap-1.5 font-medium transition-colors break-all"
+              >
+                <Mail className="w-4 h-4 shrink-0 text-[#0066FF]" aria-hidden="true" />
+                <span>{BRAND_INFO.email}</span>
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -288,11 +317,29 @@ export function RequestPage() {
                 </dl>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-2 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+                <a
+                  href={getOfficeWhatsAppLink(
+                    language,
+                    language === 'sw'
+                      ? `Habari ANZO TECHNOLOGIES, nimetuma ombi (${submittedPreview.referenceCode}) kuhusu ${submittedPreview.category}. Jina langu ni ${submittedPreview.fullName}.`
+                      : `Hello ANZO TECHNOLOGIES, I submitted request ${submittedPreview.referenceCode} for ${submittedPreview.category}. My name is ${submittedPreview.fullName}.`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-lg transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    {language === 'sw'
+                      ? 'Endelea WhatsApp na Ofisi'
+                      : 'Follow Up on Office WhatsApp'}
+                  </span>
+                </a>
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0066FF] hover:bg-[#0052CC] rounded-lg transition-colors cursor-pointer"
+                  className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0066FF] hover:bg-[#0052CC] rounded-lg transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" aria-hidden="true" />
                   <span>{t.requestPage.previewSuccess.submitAnotherButton}</span>
@@ -506,7 +553,7 @@ export function RequestPage() {
                 <span className="block text-sm font-semibold text-[#061838] mb-2.5">
                   {t.requestPage.fields.preferredContact}
                 </span>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {contactMethods.map((method) => {
                     const selected = values.preferredContact === method;
                     return (
@@ -515,7 +562,7 @@ export function RequestPage() {
                         type="button"
                         onClick={() => updateField('preferredContact', method)}
                         aria-pressed={selected}
-                        className={`py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                        className={`min-h-[44px] py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                           selected
                             ? 'border-[#0066FF] bg-[#EEF5FF] text-[#0066FF]'
                             : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
@@ -528,19 +575,19 @@ export function RequestPage() {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+              <div className="pt-4 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={handleReset}
                   disabled={isSubmitting}
-                  className="px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-[#061838] disabled:opacity-50 cursor-pointer"
+                  className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-[#061838] disabled:opacity-50 cursor-pointer"
                 >
                   {t.requestPage.fields.resetButton}
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#0066FF] hover:bg-[#0052CC] disabled:opacity-60 disabled:cursor-not-allowed rounded-lg transition-colors cursor-pointer"
+                  className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#0066FF] hover:bg-[#0052CC] disabled:opacity-60 disabled:cursor-not-allowed rounded-lg transition-colors cursor-pointer"
                 >
                   {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                   <span>
