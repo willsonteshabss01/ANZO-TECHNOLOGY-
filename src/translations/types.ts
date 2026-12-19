@@ -8,8 +8,7 @@ export type PublicPageId =
   | 'innovation'
   | 'learning'
   | 'contact'
-  | 'request'
-  | 'account';
+  | 'request';
 
 export type RequestType = 'service' | 'training' | 'idea';
 
@@ -18,7 +17,6 @@ export type PreferredContactMethod = 'email' | 'phone' | 'whatsapp';
 export type AdminSectionId =
   | 'overview'
   | 'requests'
-  | 'accounts'
   | 'services'
   | 'products'
   | 'content'
@@ -36,7 +34,6 @@ export interface ProductItemTranslation {
   name: string;
   category: string;
   description: string;
-  screenshotPlaceholderLabel: string;
   externalUrlNote: string;
   externalUrl: string;
   ctaLabel: string;
@@ -57,7 +54,6 @@ export interface TranslationSchema {
     learning: string;
     contact: string;
     requestService: string;
-    account: string;
     openMenu: string;
     closeMenu: string;
     adminPreview: string;
@@ -195,10 +191,19 @@ export interface TranslationSchema {
     eyebrow: string;
     title: string;
     subtitle: string;
-    screenshotAreaTitle: string;
+    anzoProductsTitle: string;
+    anzoProductsSubtitle: string;
+    createdByAnzoTitle: string;
+    createdByAnzoSubtitle: string;
+    createdByAnzoEmpty: string;
+    anzoProductBadge: string;
+    createdByAnzoBadge: string;
     externalLinkTitle: string;
     linkPendingNotice: string;
+    visitPlatformCta: string;
     inquireProductCta: string;
+    requestSimilarCta: string;
+    filterAll: string;
     items: ProductItemTranslation[];
   };
   innovationPage: {
@@ -322,75 +327,6 @@ export interface TranslationSchema {
       submitAnotherButton: string;
     };
   };
-  accountPage: {
-    eyebrow: string;
-    title: string;
-    subtitle: string;
-    securityBanner: string;
-    tabs: {
-      signin: string;
-      signup: string;
-      reset: string;
-    };
-    fields: {
-      fullName: string;
-      fullNamePlaceholder: string;
-      email: string;
-      emailPlaceholder: string;
-      phone: string;
-      phonePlaceholder: string;
-      organization: string;
-      organizationPlaceholder: string;
-      password: string;
-      passwordPlaceholder: string;
-      confirmPassword: string;
-      confirmPasswordPlaceholder: string;
-    };
-    actions: {
-      signInButton: string;
-      signingInButton: string;
-      createAccountButton: string;
-      creatingAccountButton: string;
-      sendResetButton: string;
-      sendingResetButton: string;
-      forgotPasswordLink: string;
-      backToSignInLink: string;
-      googleButton: string;
-      orDivider: string;
-      saveProfileButton: string;
-      savingProfileButton: string;
-      signOutButton: string;
-      openAdminButton: string;
-      resendVerificationButton: string;
-      refreshStatusButton: string;
-    };
-    feedback: {
-      resetSentTitle: string;
-      resetSentBody: string;
-      accountCreatedNotice: string;
-      verificationPendingTitle: string;
-      verificationPendingBody: string;
-      verificationSentNotice: string;
-      verifiedBadge: string;
-      unverifiedBadge: string;
-      profileSavedNotice: string;
-      passwordMismatch: string;
-      passwordTooShort: string;
-      nameRequired: string;
-      emailRequired: string;
-    };
-    profile: {
-      heading: string;
-      statusLabel: string;
-      roleLabel: string;
-      providerLabel: string;
-      uidLabel: string;
-      activeStatus: string;
-      suspendedStatus: string;
-      clientRole: string;
-      adminRole: string;
-    };
-  };
   admin: {
     previewBadge: string;
     previewBannerTitle: string;
@@ -426,12 +362,12 @@ export interface TranslationSchema {
       sampleStatsNote: string;
       totalRequestsLabel: string;
       totalRequestsNote: string;
-      totalAccountsLabel: string;
-      totalAccountsNote: string;
       officialServicesLabel: string;
       officialServicesNote: string;
       listedProductsLabel: string;
       listedProductsNote: string;
+      totalLikesLabel: string;
+      totalLikesNote: string;
       languagesLabel: string;
       languagesNote: string;
       recentTitle: string;
@@ -460,31 +396,6 @@ export interface TranslationSchema {
       saveNotesButton: string;
       localUpdateNote: string;
     };
-    accounts: {
-      title: string;
-      subtitle: string;
-      securityNote: string;
-      searchPlaceholder: string;
-      emptyState: string;
-      columns: {
-        user: string;
-        email: string;
-        provider: string;
-        verification: string;
-        status: string;
-        action: string;
-      };
-      statusLabels: Record<'active' | 'suspended', string>;
-      verifiedLabel: string;
-      unverifiedLabel: string;
-      providerLabels: Record<'password' | 'google', string>;
-      detailTitle: string;
-      updateStatusLabel: string;
-      notesLabel: string;
-      notesPlaceholder: string;
-      saveNotesButton: string;
-      savedNotice: string;
-    };
     services: {
       title: string;
       subtitle: string;
@@ -496,12 +407,33 @@ export interface TranslationSchema {
     products: {
       title: string;
       subtitle: string;
-      screenshotStatusLabel: string;
-      screenshotPending: string;
-      screenshotUrlLabel: string;
+      addButton: string;
+      editTitle: string;
+      createTitle: string;
+      groupLabel: string;
+      groupAnzoProduct: string;
+      groupCreatedByAnzo: string;
+      nameLabel: string;
+      namePlaceholder: string;
+      categoryLabel: string;
+      categoryPlaceholder: string;
+      descEnLabel: string;
+      descSwLabel: string;
       externalUrlLabel: string;
-      savePreviewButton: string;
+      logoLabel: string;
+      logoUploadButton: string;
+      logoUploadingLabel: string;
+      logoRemoveButton: string;
+      logoHint: string;
+      publishedLabel: string;
+      saveButton: string;
+      cancelButton: string;
+      editButton: string;
+      deleteButton: string;
+      confirmDeletePrompt: string;
+      confirmDeleteButton: string;
       savedNotice: string;
+      deletedNotice: string;
     };
     content: {
       title: string;

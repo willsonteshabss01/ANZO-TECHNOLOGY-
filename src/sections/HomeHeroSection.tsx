@@ -32,10 +32,10 @@ export function HomeHeroSection() {
             <p className="text-xs sm:text-sm font-semibold text-[#0066FF] tracking-wide">
               {t.home.hero.eyebrow}
             </p>
-            <h1 className="mt-3 sm:mt-4 font-display text-[clamp(2rem,4vw,3.5rem)] font-bold tracking-tight leading-[1.1] text-[#061838] [text-wrap:balance]">
+            <h1 className="mt-3 sm:mt-4 font-display text-[clamp(1.75rem,4vw,3.5rem)] font-bold tracking-tight leading-[1.12] text-[#061838] [text-wrap:balance] break-words">
               {headlineText}
             </h1>
-            <p className="mt-4 sm:mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+            <p className="mt-4 sm:mt-5 text-[15px] sm:text-lg text-slate-600 leading-relaxed max-w-xl">
               {t.home.hero.subheadline}
             </p>
 
@@ -43,16 +43,16 @@ export function HomeHeroSection() {
               <button
                 type="button"
                 onClick={() => navigateToRequest('service')}
-                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#0066FF] hover:bg-[#0052CC] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0066FF]"
+                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 text-sm font-semibold text-white bg-[#0066FF] hover:bg-[#0052CC] rounded-lg transition-colors text-center leading-snug shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0066FF]"
               >
                 <span>{t.home.hero.primaryCta}</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
 
               <button
                 type="button"
                 onClick={() => navigateToPublicPage('services')}
-                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-[#061838] bg-white border border-slate-300 hover:border-[#061838] hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0066FF]"
+                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 text-sm font-semibold text-[#061838] bg-white border border-slate-300 hover:border-[#061838] hover:bg-slate-50 rounded-lg transition-colors text-center leading-snug shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0066FF]"
               >
                 <span>{t.home.hero.secondaryCta}</span>
               </button>

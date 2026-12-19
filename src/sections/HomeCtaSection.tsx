@@ -46,7 +46,7 @@ export function HomeCtaSection() {
               </div>
             </div>
 
-            <div className="pt-5 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="pt-5 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               <a
                 href={getOfficeWhatsAppLink(language)}
                 target="_blank"
@@ -65,10 +65,10 @@ export function HomeCtaSection() {
               </a>
               <a
                 href={getMailtoLink('ANZO TECHNOLOGIES Inquiry')}
-                className="min-h-[44px] px-4 py-2.5 rounded-lg border border-slate-200 bg-white text-[#061838] hover:border-[#0066FF] inline-flex items-center justify-center sm:justify-start gap-2 text-xs sm:text-sm font-semibold transition-colors break-all"
+                className="min-h-[44px] px-4 py-2.5 rounded-lg border border-slate-200 bg-white text-[#061838] hover:border-[#0066FF] md:col-span-2 lg:col-span-1 inline-flex items-center justify-center sm:justify-start gap-2 text-xs sm:text-sm font-semibold transition-colors"
               >
                 <Mail className="w-4 h-4 shrink-0 text-[#0066FF]" aria-hidden="true" />
-                <span className="truncate">{BRAND_INFO.email}</span>
+                <span className="break-all">{BRAND_INFO.email}</span>
               </a>
             </div>
           </div>

@@ -14,7 +14,6 @@ import {
   RefreshCw,
   ShieldAlert,
   UserCog,
-  Users,
   X,
 } from 'lucide-react';
 import React, { useState } from 'react';
@@ -54,7 +53,6 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   const navItems: Array<{ id: AdminSectionId; label: string; icon: React.ReactNode }> = [
     { id: 'overview', label: t.admin.sections.overview, icon: <LayoutDashboard className="w-4 h-4" /> },
     { id: 'requests', label: t.admin.sections.requests, icon: <Inbox className="w-4 h-4" /> },
-    { id: 'accounts', label: t.admin.sections.accounts, icon: <Users className="w-4 h-4" /> },
     { id: 'services', label: t.admin.sections.services, icon: <Layers className="w-4 h-4" /> },
     { id: 'products', label: t.admin.sections.products, icon: <Boxes className="w-4 h-4" /> },
     { id: 'content', label: t.admin.sections.content, icon: <FileEdit className="w-4 h-4" /> },

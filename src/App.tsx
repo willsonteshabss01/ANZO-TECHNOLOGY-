@@ -8,7 +8,6 @@ import { SiteConfigProvider } from '@/src/hooks/useSiteConfig';
 import { AdminLayout } from '@/src/layouts/AdminLayout';
 import { PublicLayout } from '@/src/layouts/PublicLayout';
 import { AboutPage } from '@/src/pages/AboutPage';
-import { AccountPage } from '@/src/pages/AccountPage';
 import { ContactPage } from '@/src/pages/ContactPage';
 import { HomePage } from '@/src/pages/HomePage';
 import { InnovationPage } from '@/src/pages/InnovationPage';
@@ -47,8 +46,6 @@ function AppRouter() {
         return <ContactPage />;
       case 'request':
         return <RequestPage />;
-      case 'account':
-        return <AccountPage />;
       default:
         return <HomePage />;
     }

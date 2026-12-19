@@ -57,7 +57,7 @@ export function AnzoLogoShowcase() {
       className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] p-3.5 sm:p-4 flex flex-col"
     >
       {/* Visual Stage */}
-      <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden border border-slate-200 bg-white">
+      <div className="relative w-full min-h-[290px] sm:min-h-[340px] lg:aspect-[4/3] lg:min-h-0 rounded-xl overflow-hidden border border-slate-200 bg-white">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeSlide.id}
@@ -76,12 +76,12 @@ export function AnzoLogoShowcase() {
                   transition={{ duration: 0.5, ease: CORPORATE_EASE }}
                   className="w-full flex items-center justify-center"
                 >
-                  <BrandLogo variant="showcase" className="max-w-[270px] sm:max-w-[320px]" />
+                  <BrandLogo variant="showcase" className="max-w-[230px] sm:max-w-[300px] lg:max-w-[320px]" />
                 </motion.div>
               </div>
             ) : (
               /* Image as Subtle Watermark Backdrop with Educational Text Directly on Top */
-              <div className="relative w-full h-full bg-[#061838] flex flex-col justify-between p-5 sm:p-7">
+              <div className="relative w-full h-full bg-[#061838] flex flex-col justify-between p-4 sm:p-6 lg:p-7 gap-4 overflow-y-auto">
                 {slideImageSrc && !failedImages[activeSlide.id] && (
                   <motion.img
                     src={slideImageSrc}
@@ -104,13 +104,13 @@ export function AnzoLogoShowcase() {
                 />
 
                 {/* Top Row: Pure ANZO Logo Mark (no text label) */}
-                <div className="relative z-10 flex items-start justify-between">
+                <div className="relative z-10 flex items-start justify-between shrink-0">
                   <div className="bg-white rounded-lg p-1.5 shadow-sm border border-white/20">
                     <img
                       src={BRAND_INFO.logoPath}
                       alt={BRAND_INFO.name}
                       referrerPolicy="no-referrer"
-                      className="h-8 w-8 object-contain"
+                      className="h-7 w-7 sm:h-8 sm:w-8 object-contain"
                     />
                   </div>
                 </div>
@@ -122,13 +122,13 @@ export function AnzoLogoShowcase() {
                   transition={{ duration: 0.4, delay: 0.08, ease: CORPORATE_EASE }}
                   className="relative z-10 max-w-lg"
                 >
-                  <p className="text-xs font-semibold tracking-wide text-sky-300">
+                  <p className="text-[11px] sm:text-xs font-semibold tracking-wide text-sky-300">
                     {activeSlide.kicker}
                   </p>
-                  <h2 className="mt-2 font-display text-lg sm:text-2xl font-bold tracking-tight text-white leading-snug [text-wrap:balance]">
+                  <h2 className="mt-1.5 sm:mt-2 font-display text-base sm:text-xl lg:text-2xl font-bold tracking-tight text-white leading-snug [text-wrap:balance]">
                     {activeSlide.title}
                   </h2>
-                  <p className="mt-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                  <p className="mt-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
                     {activeSlide.insight}
                   </p>
                 </motion.div>

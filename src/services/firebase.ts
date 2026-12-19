@@ -2,7 +2,6 @@ import { initializeApp } from 'firebase/app';
 import {
   GoogleAuthProvider,
   User,
-  createUserWithEmailAndPassword,
   getAuth,
   getRedirectResult,
   sendEmailVerification,
@@ -11,7 +10,6 @@ import {
   signInWithPopup,
   signInWithRedirect,
   signOut,
-  updateProfile,
 } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '@/firebase-applet-config.json';
@@ -122,22 +120,6 @@ export async function signInWithGooglePopup() {
 
 export async function signInWithEmail(email: string, password: string) {
   return signInWithEmailAndPassword(auth, email.trim(), password);
-}
-
-export async function registerWithEmail(
-  fullName: string,
-  email: string,
-  password: string
-) {
-  const credential = await createUserWithEmailAndPassword(
-    auth,
-    email.trim(),
-    password
-  );
-  if (fullName.trim()) {
-    await updateProfile(credential.user, { displayName: fullName.trim() });
-  }
-  return credential;
 }
 
 export async function sendResetPasswordEmail(email: string) {

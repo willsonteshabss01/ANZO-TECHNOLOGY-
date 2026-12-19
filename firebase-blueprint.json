@@ -124,7 +124,7 @@
     },
     "ProductSetting": {
       "title": "ProductSetting",
-      "description": "Live product configuration (external URL and screenshot URL) for ANZO digital products.",
+      "description": "Legacy product configuration overrides preserved for backwards compatibility.",
       "type": "object",
       "properties": {
         "productId": {
@@ -155,6 +155,112 @@
         }
       },
       "required": ["productId", "externalUrl", "screenshotUrl", "published", "updatedBy", "updatedAt"]
+    },
+    "CatalogProduct": {
+      "title": "CatalogProduct",
+      "description": "ANZO flagship products and Created by ANZO client systems with compressed logo uploads from gallery.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "group": {
+          "type": "string",
+          "enum": ["anzo_product", "created_by_anzo"]
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "descriptionEn": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1200
+        },
+        "descriptionSw": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1200
+        },
+        "externalUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 180000
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "productId",
+        "name",
+        "group",
+        "category",
+        "descriptionEn",
+        "descriptionSw",
+        "externalUrl",
+        "logoUrl",
+        "published",
+        "sortOrder",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductVote": {
+      "title": "ProductVote",
+      "description": "Public like and dislike counters for each ANZO product or Created by ANZO client system.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "likesCount": {
+          "type": "integer"
+        },
+        "dislikesCount": {
+          "type": "integer"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["productId", "likesCount", "dislikesCount", "isPublic", "updatedAt"]
     },
     "SiteContentSlot": {
       "title": "SiteContentSlot",
@@ -194,7 +300,7 @@
     },
     "AdminUser": {
       "title": "AdminUser",
-      "description": "Authorized ANZO TECHNOLOGIES administrator record.",
+      "description": "Authorized ANZO TECHNOLOGIES super administrator record.",
       "type": "object",
       "properties": {
         "uid": {
@@ -218,92 +324,28 @@
         }
       },
       "required": ["uid", "email", "displayName", "createdAt"]
-    },
-    "UserAccount": {
-      "title": "UserAccount",
-      "description": "Registered ANZO TECHNOLOGIES client/member account synced with Firebase Authentication (no passwords stored in Firestore).",
-      "type": "object",
-      "properties": {
-        "uid": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128
-        },
-        "fullName": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 120
-        },
-        "email": {
-          "type": "string",
-          "format": "email",
-          "minLength": 5,
-          "maxLength": 160,
-          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
-        },
-        "phone": {
-          "type": "string",
-          "maxLength": 25
-        },
-        "organization": {
-          "type": "string",
-          "maxLength": 160
-        },
-        "role": {
-          "type": "string",
-          "enum": ["client", "admin"]
-        },
-        "status": {
-          "type": "string",
-          "enum": ["active", "suspended"]
-        },
-        "emailVerified": {
-          "type": "boolean"
-        },
-        "authProvider": {
-          "type": "string",
-          "enum": ["password", "google"]
-        },
-        "adminNotes": {
-          "type": "string",
-          "maxLength": 1000
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "uid",
-        "fullName",
-        "email",
-        "phone",
-        "organization",
-        "role",
-        "status",
-        "emailVerified",
-        "authProvider",
-        "createdAt",
-        "updatedAt"
-      ]
     }
   },
   "firestore": {
     "/customerRequests/{requestId}": {
       "schema": { "$ref": "#/entities/CustomerRequest" },
-      "description": "Customer service, training, and idea development requests. Public create with strict schema validation; admin-only read/list/update/delete."
+      "description": "Customer service, training, and idea development requests. Public create with strict schema validation; super-admin-only read/list/update/delete."
     },
     "/serviceSettings/{serviceId}": {
       "schema": { "$ref": "#/entities/ServiceSetting" },
-      "description": "Service visibility toggles managed by admins; visible services readable publicly."
+      "description": "Service visibility toggles managed by super admin; hidden overrides queried publicly."
     },
     "/productSettings/{productId}": {
       "schema": { "$ref": "#/entities/ProductSetting" },
-      "description": "External product links and screenshot URLs for ANZO DATA COLLECT and ANZO MONEY."
+      "description": "Legacy product overrides readable publicly when published; super-admin-only writes."
+    },
+    "/catalogProducts/{productId}": {
+      "schema": { "$ref": "#/entities/CatalogProduct" },
+      "description": "ANZO Products and Created by ANZO client systems with compressed logo uploads; published items readable publicly, super-admin-only writes."
+    },
+    "/productVotes/{productId}": {
+      "schema": { "$ref": "#/entities/ProductVote" },
+      "description": "Public like and dislike counters for products with strict +/-1 transactional update bounds."
     },
     "/siteContent/{slotId}": {
       "schema": { "$ref": "#/entities/SiteContentSlot" },
@@ -311,11 +353,7 @@
     },
     "/admins/{adminUid}": {
       "schema": { "$ref": "#/entities/AdminUser" },
-      "description": "Explicit administrator registry."
-    },
-    "/users/{userId}": {
-      "schema": { "$ref": "#/entities/UserAccount" },
-      "description": "Registered user accounts. Self-owned read/create/profile-edit; admin-only list, suspension, and notes."
+      "description": "Explicit super administrator registry."
     }
   }
 }

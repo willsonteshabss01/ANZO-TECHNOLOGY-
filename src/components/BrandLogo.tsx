@@ -33,17 +33,17 @@ export function BrandLogo({ variant = 'compact', className = '' }: BrandLogoProp
   }
 
   return (
-    <span className={`inline-flex items-center gap-2.5 shrink-0 ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 sm:gap-2.5 min-w-0 ${className}`}>
       {!imgError ? (
         <img
           src={BRAND_INFO.logoPath}
           alt={BRAND_INFO.name}
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
-          className="h-9 w-9 object-contain shrink-0 rounded-sm bg-white"
+          className="h-7 w-7 sm:h-9 sm:w-9 object-contain shrink-0 rounded-sm bg-white"
         />
       ) : null}
-      <span className="font-display text-base sm:text-lg font-bold tracking-tight text-[#061838] whitespace-nowrap">
+      <span className="font-display text-[13px] min-[390px]:text-sm sm:text-base lg:text-lg font-bold tracking-tight text-[#061838] leading-tight">
         {BRAND_INFO.name}
       </span>
     </span>

@@ -77,10 +77,10 @@ export function ServicesPage() {
                     <button
                       type="button"
                       onClick={() => navigateToRequest('service', service.title)}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0066FF] hover:bg-[#0052CC] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0066FF] hover:bg-[#0052CC] rounded-lg transition-colors text-center leading-snug shrink-0 cursor-pointer"
                     >
                       <span>{t.common.requestThisService}</span>
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                     </button>
                   </div>
                 </article>
@@ -105,10 +105,10 @@ export function ServicesPage() {
               <button
                 type="button"
                 onClick={() => navigateToRequest('service')}
-                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#0066FF] hover:bg-[#0052CC] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="w-full md:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#0066FF] hover:bg-[#0052CC] rounded-lg transition-colors text-center leading-snug shrink-0 cursor-pointer"
               >
                 <span>{t.servicesPage.bottomCtaButton}</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
             </div>
           </CorporateReveal>

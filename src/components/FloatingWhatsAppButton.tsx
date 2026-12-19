@@ -16,10 +16,11 @@ export function FloatingWhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={ariaLabel}
-      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 inline-flex items-center gap-2 min-h-[48px] px-4 py-3 rounded-full bg-[#15803D] hover:bg-[#166534] text-white text-sm font-semibold shadow-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D]"
+      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:bottom-6 sm:right-6 z-30 inline-flex items-center gap-2 min-h-[46px] px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-full bg-[#15803D] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold shadow-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D]"
     >
       <MessageCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
-      <span>{label}</span>
+      <span className="sm:hidden">WhatsApp</span>
+      <span className="hidden sm:inline">{label}</span>
     </a>
   );
 }
